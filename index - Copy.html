@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAEC Prep Ghana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .dark body {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        .light body {
+            background-color: #f5f5f5;
+            color: #121212;
+        }
+        .card {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .dark .card {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+        }
+        .light .card {
+            background-color: #ffffff;
+            color: #121212;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #4b5563;
+            color: #ffffff;
+        }
+        .btn-secondary:hover {
+            background-color: #374151;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+        .btn-danger:hover {
+            background-color: #b91c1c;
+            transform: translateY(-2px);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #1e1e1e;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .dark .modal-content {
+            background-color: #1e1e1e;
+        }
+        .light .modal-content {
+            background-color: #ffffff;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .message-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            background-color: #4b5563;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: opacity 0.3s ease-in-out;
+        }
+        /* Style for the loading spinner */
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #admin-panel {
+            grid-template-columns: 1fr;
+        }
+        @media (min-width: 768px) {
+            #admin-panel {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+    </style>
+</head>
+<body class="dark bg-gray-900 text-gray-100">
+
+    <!-- Global Message Box -->
+    <div id="message-box" class="message-box hidden"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="modal-overlay hidden">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="modal-overlay hidden">
+        <div class="modal-content card">
+            <button class="absolute top-4 right-4 text-gray-400 hover:text-gray-200" onclick="toggleAuthModal(false)">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <h2 id="auth-title" class="text-3xl font-bold mb-6 text-center">Sign In</h2>
+            <form id="auth-form" onsubmit="event.preventDefault(); handleAuthFormSubmit();">
+                <div id="name-group" class="mb-4 hidden">
+                    <label for="name" class="block text-sm font-medium mb-2">Name</label>
+                    <input type="text" id="name" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="email" class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="email" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6 relative">
+                    <label for="password" class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="password" required class="w-full pr-12 px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="button" class="absolute inset-y-0 right-0 top-6 flex items-center pr-3" onclick="togglePasswordVisibility('password', 'togglePasswordBtn')">
+                        <svg id="togglePasswordBtn" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="password-confirm-group" class="mb-6 relative hidden">
+                    <label for="password-confirm" class="block text-sm font-medium mb-2">Confirm Password</label>
+                    <input type="password" id="password-confirm" required class="w-full pr-12 px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="button" class="absolute inset-y-0 right-0 top-6 flex items-center pr-3" onclick="togglePasswordVisibility('password-confirm', 'togglePasswordConfirmBtn')">
+                         <svg id="togglePasswordConfirmBtn" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+                <button type="submit" id="auth-btn" class="w-full btn btn-primary">Sign In</button>
+            </form>
+            <p class="text-center mt-4 text-sm">
+                <span id="auth-toggle-text">Don't have an account?</span>
+                <a href="#" id="auth-toggle-link" class="text-blue-400 hover:underline" onclick="toggleAuthMode()">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header & Controls -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <h1 class="text-4xl font-extrabold text-blue-500">WAEC Prep Ghana 🇬🇭</h1>
+            <nav class="flex flex-wrap gap-2 md:gap-4 justify-center">
+                <a href="#" class="nav-link btn btn-secondary" data-page="home">Home</a>
+                <a href="#" class="nav-link btn btn-secondary" data-page="questions">Past Questions</a>
+                <a href="#" class="nav-link btn btn-secondary" data-page="quizzes">Quizzes</a>
+                <a href="#" class="nav-link btn btn-secondary" data-page="upload">Upload</a>
+                <a href="#" class="nav-link btn btn-secondary" data-page="performance">Performance</a>
+                <a href="#" class="nav-link btn btn-secondary hidden" id="admin-link" data-page="admin">Admin</a>
+            </nav>
+            <div class="flex items-center space-x-2">
+                <button id="auth-btn-nav" class="btn btn-primary" onclick="toggleAuthModal(true)">Sign In</button>
+                <button id="logout-btn" class="btn btn-danger hidden" onclick="handleLogout()">Logout</button>
+                <button id="theme-toggle" class="btn btn-secondary">☀️</button>
+                <button id="font-increase" class="btn btn-secondary text-sm">+</button>
+                <button id="font-decrease" class="btn btn-secondary text-sm">-</button>
+            </div>
+        </header>
+
+        <!-- User Info Display -->
+        <div id="user-info" class="mb-4 text-center text-sm"></div>
+
+        <!-- Home Page -->
+        <div id="home-page" class="page">
+            <div class="card p-8 mb-8">
+                <h2 class="text-3xl font-bold mb-4 text-center">Welcome!</h2>
+                <p class="text-lg text-gray-400 mb-6 text-center">
+                    Your one-stop platform for WAEC exam preparation. Practice with past questions, take timed quizzes, and track your progress to ace your exams.
+                </p>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <button class="btn btn-primary text-xl" onclick="showPage('questions')">Browse Past Questions</button>
+                    <button class="btn btn-secondary text-xl" onclick="showPage('quizzes')">Start a Quiz</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-4">Recently Uploaded Resources</h2>
+                <div id="home-resources-list"></div>
+            </div>
+        </div>
+
+        <!-- Past Questions Page -->
+        <div id="questions-page" class="page hidden">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-4">Past Questions</h2>
+                <div id="questions-list"></div>
+            </div>
+        </div>
+
+        <!-- Quizzes Page -->
+        <div id="quizzes-page" class="page hidden">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-4">Practice Quizzes</h2>
+                <form id="quiz-options-form" class="mb-4" onsubmit="event.preventDefault(); startQuiz();">
+                    <div class="flex flex-col md:flex-row gap-4 mb-4">
+                        <div>
+                            <label for="quiz-subject" class="block font-medium mb-2">Subject</label>
+                            <select id="quiz-subject" class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="quiz-length" class="block font-medium mb-2">Number of Questions</label>
+                            <input type="number" id="quiz-length" value="5" min="1" max="10" class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 focus:outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Start Quiz</button>
+                </form>
+                <div id="quiz-container" class="hidden">
+                    <h3 id="quiz-title" class="text-xl font-semibold mb-4"></h3>
+                    <div id="quiz-questions-container"></div>
+                    <button id="quiz-submit-btn" class="btn btn-primary mt-4 hidden" onclick="submitQuiz()">Submit Quiz</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Page -->
+        <div id="upload-page" class="page hidden">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-4">Resource Upload</h2>
+                <form id="upload-form" class="mb-6" onsubmit="event.preventDefault(); handleUploadForm();">
+                    <div class="mb-4">
+                        <label for="upload-subject" class="block font-medium mb-2">Subject</label>
+                        <select id="upload-subject" class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600"></select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="upload-year" class="block font-medium mb-2">Year</label>
+                        <input type="number" id="upload-year" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600">
+                    </div>
+                    <div class="mb-4">
+                        <label for="upload-file" class="block font-medium mb-2">File (PDF, DOCX)</label>
+                        <input type="file" id="upload-file" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload Resource</button>
+                </form>
+                <h3 class="text-xl font-bold mb-4">Uploaded Resources</h3>
+                <div id="uploaded-resources-list"></div>
+            </div>
+        </div>
+
+        <!-- Performance Page -->
+        <div id="performance-page" class="page hidden">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-4">Your Performance</h2>
+                <div id="performance-history"></div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard Page -->
+        <div id="admin-page" class="page hidden">
+            <div class="card">
+                <h2 class="text-2xl font-bold mb-4">Admin Dashboard</h2>
+                <p id="admin-placeholder" class="text-center text-gray-400">You must be an admin to view this page.</p>
+                <div id="admin-panel" class="md:grid gap-6 hidden">
+                    <!-- Add/Edit Question Form -->
+                    <div class="card p-6">
+                        <h3 id="question-form-title" class="text-xl font-bold mb-4">Add New Question</h3>
+                        <form id="add-edit-question-form" onsubmit="event.preventDefault(); saveQuestion();">
+                            <input type="hidden" id="question-id">
+                            <div class="mb-4">
+                                <label for="question-subject-admin" class="block font-medium mb-2">Subject</label>
+                                <select id="question-subject-admin" class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600"></select>
+                            </div>
+                            <div class="mb-4">
+                                <label for="question-text" class="block font-medium mb-2">Question</label>
+                                <textarea id="question-text" rows="3" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600"></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label for="question-options" class="block font-medium mb-2">Options (Comma-separated)</label>
+                                <input type="text" id="question-options" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600">
+                            </div>
+                            <div class="mb-4">
+                                <label for="correct-answer" class="block font-medium mb-2">Correct Answer</label>
+                                <input type="text" id="correct-answer" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600">
+                            </div>
+                            <div class="mb-4">
+                                <label for="question-explanation" class="block font-medium mb-2">Explanation</label>
+                                <textarea id="question-explanation" rows="3" required class="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Question</button>
+                            <button type="button" class="btn btn-secondary ml-2" onclick="clearQuestionForm()">Clear Form</button>
+                        </form>
+                    </div>
+
+                    <!-- List of Questions -->
+                    <div class="card p-6 overflow-y-auto max-h-[600px]">
+                        <h3 class="text-xl font-bold mb-4">Manage Questions</h3>
+                        <div id="questions-admin-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global state variables for the app
+        let currentUser = null;
+        let isAdmin = false;
+
+        // WAEC Subjects List
+        const waecSubjects = [
+            "English Language", "Mathematics", "Integrated Science", "Social Studies", 
+            "Biology", "Chemistry", "Physics", "Agricultural Science", 
+            "Literature in English", "History", "Geography", "Government",
+            "Economics", "Business Management", "Financial Accounting", "Commerce",
+            "Graphic Design", "Music", "Visual Arts",
+            "Ghanaian Languages (e.g., Akan, Ewe, Ga)", "French",
+            "ICT (Elective)", "Technical Drawing", "Woodwork", "Metalwork", "Building Construction", "Auto Mechanics"
+        ];
+
+        // DOM elements
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const authModal = document.getElementById('auth-modal');
+        const messageBox = document.getElementById('message-box');
+        const authForm = document.getElementById('auth-form');
+        const nameInput = document.getElementById('name');
+        const nameGroup = document.getElementById('name-group');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const passwordConfirmInput = document.getElementById('password-confirm');
+        const passwordConfirmGroup = document.getElementById('password-confirm-group');
+        const authTitle = document.getElementById('auth-title');
+        const authBtn = document.getElementById('auth-btn');
+        const authToggleText = document.getElementById('auth-toggle-text');
+        const authToggleLink = document.getElementById('auth-toggle-link');
+        const authNavBtn = document.getElementById('auth-btn-nav');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userInfoDisplay = document.getElementById('user-info');
+        const adminLink = document.getElementById('admin-link');
+        const adminPanel = document.getElementById('admin-panel');
+        const adminPlaceholder = document.getElementById('admin-placeholder');
+        
+        // This is a simple in-browser database using localStorage.
+        // It's like a dictionary that holds all our data.
+        // NOTE: For a real application, you would use a secure database and
+        // never store passwords in plaintext.
+        const localDB = {
+            get: (key) => JSON.parse(localStorage.getItem(key)) || [],
+            set: (key, value) => localStorage.setItem(key, JSON.stringify(value)),
+        };
+
+        // Helper function to show messages to the user
+        function showMessage(message, duration = 3000) {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, duration);
+        }
+
+        // Helper function to show/hide loading spinner
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loadingOverlay.classList.remove('hidden');
+            } else {
+                loadingOverlay.classList.add('hidden');
+            }
+        }
+        
+        // Function to toggle password visibility
+        function togglePasswordVisibility(inputId, buttonId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleBtn = document.getElementById(buttonId);
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 1.274-4.057 5.064-7 9.542-7 1.547 0 3.033.435 4.375 1.25M17.656 16.966A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 1.274-4.057 5.064-7 9.542-7 1.547 0 3.033.435 4.375 1.25" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                `;
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                `;
+            }
+        }
+
+        // Authentication and UI Management
+        let isLoginMode = true;
+
+        function toggleAuthModal(show) {
+            authModal.classList.toggle('hidden', !show);
+            if (show) {
+                isLoginMode = true;
+                updateAuthModal();
+            }
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            updateAuthModal();
+        }
+
+        function updateAuthModal() {
+            if (isLoginMode) {
+                authTitle.textContent = "Sign In";
+                authBtn.textContent = "Sign In";
+                authToggleText.textContent = "Don't have an account?";
+                authToggleLink.textContent = "Register";
+                nameGroup.classList.add('hidden');
+                passwordConfirmGroup.classList.add('hidden');
+            } else {
+                authTitle.textContent = "Register";
+                authBtn.textContent = "Register";
+                authToggleText.textContent = "Already have an account?";
+                authToggleLink.textContent = "Sign In";
+                nameGroup.classList.remove('hidden');
+                passwordConfirmGroup.classList.remove('hidden');
+            }
+        }
+        
+        // Simple auth logic using localStorage
+        function checkAuthState() {
+            const storedUser = localDB.get('currentUser');
+            if (storedUser && storedUser.email) {
+                currentUser = storedUser;
+                isAdmin = storedUser.isAdmin;
+                if (currentUser.name) {
+                    userInfoDisplay.innerHTML = `Signed in as: <span class="font-bold">${currentUser.name}</span>`;
+                } else {
+                    userInfoDisplay.innerHTML = `Signed in as: <span class="font-bold">${currentUser.email}</span>`;
+                }
+                authNavBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                
+                if (isAdmin) {
+                    adminLink.classList.remove('hidden');
+                    adminPanel.classList.remove('hidden');
+                    adminPlaceholder.classList.add('hidden');
+                } else {
+                    adminLink.classList.add('hidden');
+                    adminPanel.classList.add('hidden');
+                    adminPlaceholder.classList.remove('hidden');
+                }
+            } else {
+                currentUser = null;
+                isAdmin = false;
+                userInfoDisplay.innerHTML = `<span class="text-red-400">Not signed in. Some features are limited.</span>`;
+                authNavBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                adminLink.classList.add('hidden');
+                adminPanel.classList.add('hidden');
+                adminPlaceholder.classList.remove('hidden');
+            }
+            // Always re-render the pages to reflect the current user state
+            renderAllPages();
+        }
+
+        function handleAuthFormSubmit() {
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            if (isLoginMode) {
+                const storedUsers = localDB.get('users');
+                const userExists = storedUsers.find(u => u.email === email && u.password === password);
+                if (userExists) {
+                    localDB.set('currentUser', userExists);
+                    showMessage("Signed in successfully!");
+                    toggleAuthModal(false);
+                } else {
+                    showMessage("Invalid email or password. Please try again.");
+                }
+            } else { // Registration mode
+                const name = nameInput.value;
+                const passwordConfirm = passwordConfirmInput.value;
+                if (password !== passwordConfirm) {
+                    showMessage("Passwords do not match. Please try again.");
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    showMessage("Password must be at least 6 characters long.");
+                    return;
+                }
+
+                const storedUsers = localDB.get('users');
+                const userExists = storedUsers.find(u => u.email === email);
+
+                if (userExists) {
+                    showMessage("This email is already registered. Please sign in.");
+                } else {
+                    const newUser = {
+                        email,
+                        password, // Storing password for simple demo. NOT SECURE for real app.
+                        name,
+                        isAdmin: email === 'admin@waec.com', 
+                    };
+                    storedUsers.push(newUser);
+                    localDB.set('users', storedUsers);
+                    localDB.set('currentUser', newUser);
+                    showMessage("Account created successfully! You are now logged in.");
+                    toggleAuthModal(false);
+                }
+            }
+            checkAuthState(); // Update the UI after auth change
+        }
+
+        function handleLogout() {
+            localDB.set('currentUser', null);
+            showMessage("Signed out successfully!");
+            checkAuthState(); // Update the UI after logout
+        }
+
+        // Page Navigation
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.add('hidden'));
+            document.getElementById(`${pageId}-page`).classList.remove('hidden');
+        }
+
+        // Data seeding (runs once on first load)
+        function seedInitialData() {
+            if (localDB.get('questions').length === 0) {
+                showMessage("Seeding initial data...");
+                const initialQuestions = [
+                    {
+                        id: 'q1',
+                        subject: "Mathematics",
+                        question: "If $a = 3$ and $b = 4$, what is the value of $2a + 3b$?",
+                        options: ["10", "12", "18", "20"],
+                        correctAnswer: "18",
+                        explanation: "Substitute the values: $2(3) + 3(4) = 6 + 12 = 18$.",
+                    },
+                    {
+                        id: 'q2',
+                        subject: "English Language",
+                        question: "Which of the following is a plural form of 'child'?",
+                        options: ["childs", "childrens", "children", "childish"],
+                        correctAnswer: "children",
+                        explanation: "'Children' is the irregular plural form of 'child'.",
+                    },
+                    {
+                        id: 'q3',
+                        subject: "Integrated Science",
+                        question: "Which organelle is considered the powerhouse of the cell?",
+                        options: ["Nucleus", "Ribosome", "Mitochondrion", "Endoplasmic Reticulum"],
+                        correctAnswer: "Mitochondrion",
+                        explanation: "The mitochondrion is the site of cellular respiration, which produces energy for the cell.",
+                    },
+                    {
+                        id: 'q4',
+                        subject: "Biology",
+                        question: "The process by which plants make their own food is called?",
+                        options: ["Respiration", "Transpiration", "Photosynthesis", "Germination"],
+                        correctAnswer: "Photosynthesis",
+                        explanation: "Photosynthesis is the process used by plants, algae and certain bacteria to convert light energy into chemical energy.",
+                    },
+                    {
+                        id: 'q5',
+                        subject: "Mathematics",
+                        question: "Calculate the area of a rectangle with a length of 5cm and a width of 4cm.",
+                        options: ["9 $cm^2$", "10 $cm^2$", "18 $cm^2$", "20 $cm^2$"],
+                        correctAnswer: "20 $cm^2$",
+                        explanation: "The area of a rectangle is length multiplied by width. $5 \\times 4 = 20$.",
+                    },
+                    {
+                        id: 'q6',
+                        subject: "Chemistry",
+                        question: "What is the chemical formula for water?",
+                        options: ["$H_2O_2$", "CO", "$H_2O$", "$CH_4$"],
+                        correctAnswer: "$H_2O$",
+                        explanation: "The chemical formula for water is $H_2O$. It consists of two hydrogen atoms and one oxygen atom.",
+                    },
+                    {
+                        id: 'q7',
+                        subject: "Physics",
+                        question: "Which of these is a vector quantity?",
+                        options: ["Mass", "Distance", "Speed", "Velocity"],
+                        correctAnswer: "Velocity",
+                        explanation: "A vector quantity has both magnitude and direction. Velocity has both, while mass, distance, and speed are scalar quantities.",
+                    },
+                    {
+                        id: 'q8',
+                        subject: "Mathematics",
+                        question: "What is the value of $\\pi$ (pi) to two decimal places?",
+                        options: ["3.14", "3.41", "3.01", "3.10"],
+                        correctAnswer: "3.14",
+                        explanation: "The value of $\\pi$ is approximately 3.14159..., which is 3.14 when rounded to two decimal places.",
+                    },
+                    {
+                        id: 'q9',
+                        subject: "Integrated Science",
+                        question: "The part of a plant that absorbs water and nutrients from the soil is the:",
+                        options: ["Stem", "Leaf", "Root", "Flower"],
+                        correctAnswer: "Root",
+                        explanation: "The roots anchor the plant and are responsible for absorbing water and nutrients from the soil.",
+                    },
+                    {
+                        id: 'q10',
+                        subject: "Chemistry",
+                        question: "In the periodic table, what is the group number for noble gases?",
+                        options: ["Group 1", "Group 2", "Group 17", "Group 18"],
+                        correctAnswer: "Group 18",
+                        explanation: "Noble gases (like Helium, Neon) are located in Group 18 of the periodic table.",
+                    },
+                    {
+                        id: 'q11',
+                        subject: "Physics",
+                        question: "What is the SI unit of force?",
+                        options: ["Joule", "Watt", "Newton", "Pascal"],
+                        correctAnswer: "Newton",
+                        explanation: "The SI unit of force is the Newton (N), named after Sir Isaac Newton.",
+                    },
+                    {
+                        id: 'q12',
+                        subject: "English Language",
+                        question: "Choose the correct sentence: 'I have went to the market.'",
+                        options: ["I has went to the market.", "I have gone to the market.", "I is going to the market.", "I have went to the market."],
+                        correctAnswer: "I have gone to the market.",
+                        explanation: "The past participle of 'go' is 'gone'. The correct perfect tense form is 'have gone'.",
+                    },
+                    {
+                        id: 'q13',
+                        subject: "Social Studies",
+                        question: "What is the capital city of Ghana?",
+                        options: ["Kumasi", "Accra", "Takoradi", "Tamale"],
+                        correctAnswer: "Accra",
+                        explanation: "Accra is the capital and largest city of Ghana.",
+                    },
+                    {
+                        id: 'q14',
+                        subject: "Mathematics",
+                        question: "Solve for $x$: $2x + 5 = 11$",
+                        options: ["3", "4", "5", "6"],
+                        correctAnswer: "3",
+                        explanation: "Subtract 5 from both sides to get $2x = 6$, then divide by 2 to get $x = 3$.",
+                    }
+                ];
+                
+                const initialUploadedFiles = [
+                    {
+                        subject: "Mathematics",
+                        year: 2023,
+                        fileName: "WAEC_Math_2023_Paper2.pdf",
+                        uploadedBy: "Admin",
+                        timestamp: new Date().toISOString()
+                    },
+                    {
+                        subject: "Integrated Science",
+                        year: 2022,
+                        fileName: "Integrated_Science_2022_Paper1.pdf",
+                        uploadedBy: "Admin",
+                        timestamp: new Date().toISOString()
+                    },
+                    {
+                        subject: "Biology",
+                        year: 2024,
+                        fileName: "Biology_2024_Paper3.pdf",
+                        uploadedBy: "Admin",
+                        timestamp: new Date().toISOString()
+                    }
+                ];
+
+                localDB.set('questions', initialQuestions);
+                localDB.set('uploaded_files', initialUploadedFiles);
+                localDB.set('performance', []);
+                localDB.set('users', []);
+                showMessage("Database seeded with initial data!");
+            }
+        }
+
+        function populateSubjectDropdowns() {
+            const dropdowns = [
+                document.getElementById('quiz-subject'),
+                document.getElementById('upload-subject'),
+                document.getElementById('question-subject-admin')
+            ];
+
+            dropdowns.forEach(dropdown => {
+                dropdown.innerHTML = ''; // Clear existing options
+                const defaultOption = document.createElement('option');
+                defaultOption.value = "";
+                defaultOption.textContent = "Select a Subject";
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                dropdown.appendChild(defaultOption);
+                
+                waecSubjects.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject;
+                    option.textContent = subject;
+                    dropdown.appendChild(option);
+                });
+            });
+        }
+
+        // Render functions for each page
+        function renderQuestionsPage() {
+            const questions = localDB.get('questions');
+            const questionsList = document.getElementById('questions-list');
+            questionsList.innerHTML = '';
+            if (questions.length === 0) {
+                questionsList.innerHTML = '<p class="text-center text-gray-400">No questions found.</p>';
+                return;
+            }
+            questions.forEach(q => {
+                const item = document.createElement('div');
+                item.className = 'card mb-4 p-4 cursor-pointer hover:bg-gray-800 transition-colors';
+                item.innerHTML = `
+                    <h4 class="font-bold text-lg">${q.question}</h4>
+                    <p class="text-sm text-gray-400">Subject: ${q.subject}</p>
+                    <div class="mt-4 hidden" id="details-${q.id}">
+                        <p class="font-semibold text-green-400">Correct Answer: ${q.correctAnswer}</p>
+                        <p class="text-gray-300">Explanation: ${q.explanation}</p>
+                    </div>
+                `;
+                item.addEventListener('click', () => {
+                    document.getElementById(`details-${q.id}`).classList.toggle('hidden');
+                });
+                questionsList.appendChild(item);
+            });
+        }
+        
+        function renderUploadedResources() {
+            const resources = localDB.get('uploaded_files');
+            const resourcesListUploadPage = document.getElementById('uploaded-resources-list');
+            const resourcesListHomePage = document.getElementById('home-resources-list');
+            
+            // Clear existing content in both places
+            resourcesListUploadPage.innerHTML = '';
+            resourcesListHomePage.innerHTML = '';
+
+            if (resources.length === 0) {
+                const message = '<p class="text-center text-gray-400">No resources have been uploaded yet.</p>';
+                resourcesListUploadPage.innerHTML = message;
+                resourcesListHomePage.innerHTML = message;
+                return;
+            }
+            
+            const renderItem = (data) => {
+                const item = document.createElement('div');
+                item.className = 'card mb-4 p-4';
+                item.innerHTML = `
+                    <p class="font-bold">${data.fileName}</p>
+                    <p class="text-sm text-gray-400">Subject: ${data.subject}, Year: ${data.year}</p>
+                    <a href="#" class="text-blue-400 hover:underline">Download</a>
+                `;
+                return item;
+            };
+
+            // Render to the upload page list
+            resources.forEach(data => {
+                resourcesListUploadPage.appendChild(renderItem(data));
+            });
+
+            // Render to the home page list
+            resources.forEach(data => {
+                resourcesListHomePage.appendChild(renderItem(data));
+            });
+        }
+
+        function renderPerformanceHistory() {
+            const performanceHistory = document.getElementById('performance-history');
+            
+            // Always clear the container before re-rendering
+            performanceHistory.innerHTML = '';
+
+            if (!currentUser) {
+                const placeholder = document.createElement('p');
+                placeholder.className = 'text-center text-gray-400';
+                placeholder.textContent = 'Sign in to view your performance history.';
+                performanceHistory.appendChild(placeholder);
+                return;
+            }
+            
+            const history = localDB.get('performance').filter(p => p.email === currentUser.email);
+            
+            if (history.length === 0) {
+                const noDataMessage = document.createElement('p');
+                noDataMessage.className = 'text-center text-gray-400';
+                noDataMessage.textContent = 'No performance data found. Take a quiz!';
+                performanceHistory.appendChild(noDataMessage);
+                return;
+            }
+            
+            history.forEach(data => {
+                const item = document.createElement('div');
+                item.className = 'card mb-4 p-4';
+                item.innerHTML = `
+                    <p class="font-bold">${data.subject} Quiz</p>
+                    <p>Score: ${data.score}/${data.total} (${data.percentage}%)</p>
+                    <p class="text-xs text-gray-400">${new Date(data.timestamp).toLocaleString()}</p>
+                `;
+                performanceHistory.appendChild(item);
+            });
+        }
+        
+        function renderAdminPage() {
+            if (isAdmin) {
+                adminPanel.classList.remove('hidden');
+                adminPlaceholder.classList.add('hidden');
+                renderAdminQuestions();
+            } else {
+                adminPanel.classList.add('hidden');
+                adminPlaceholder.classList.remove('hidden');
+            }
+        }
+        
+        // Render all pages that depend on data
+        function renderAllPages() {
+            renderQuestionsPage();
+            renderUploadedResources();
+            renderPerformanceHistory();
+            renderAdminPage();
+        }
+
+
+        // Quiz Section
+        let quizData = [];
+
+        function startQuiz() {
+            const subject = document.getElementById('quiz-subject').value;
+            const length = parseInt(document.getElementById('quiz-length').value);
+            
+            if (!subject) {
+                showMessage("Please select a subject.");
+                return;
+            }
+
+            if (length <= 0 || isNaN(length)) {
+                showMessage("Please enter a valid number of questions.");
+                return;
+            }
+            
+            const allQuestions = localDB.get('questions');
+            const filteredQuestions = allQuestions.filter(q => q.subject === subject);
+            
+            if (filteredQuestions.length < length) {
+                showMessage(`Not enough questions available for ${subject}. Please try a smaller number.`);
+                return;
+            }
+            
+            // Shuffle and select questions
+            quizData = filteredQuestions.sort(() => 0.5 - Math.random()).slice(0, length);
+            
+            renderQuiz();
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            quizData.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.className = 'card mb-6 p-4';
+                questionEl.innerHTML = `
+                    <p class="font-bold text-lg mb-2">Q${index + 1}: ${q.question}</p>
+                    <div id="options-${index}" class="space-y-2">
+                        ${q.options.map(option => `
+                            <label class="block">
+                                <input type="radio" name="q${index}" value="${option}" class="mr-2">
+                                ${option}
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionEl);
+            });
+        }
+
+        function submitQuiz() {
+            if (!currentUser) {
+                showMessage("You must be signed in to submit a quiz.");
+                return;
+            }
+
+            let score = 0;
+            quizData.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selectedOption && selectedOption.value === q.correctAnswer) {
+                    score++;
+                }
+            });
+
+            const total = quizData.length;
+            const percentage = ((score / total) * 100).toFixed(2);
+            
+            const performance = localDB.get('performance');
+            performance.push({
+                email: currentUser.email,
+                subject: document.getElementById('quiz-subject').value,
+                score,
+                total,
+                percentage,
+                timestamp: new Date().toISOString()
+            });
+            localDB.set('performance', performance);
+            
+            showMessage(`Quiz submitted! Your score is ${score}/${total} (${percentage}%).`);
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            renderPerformanceHistory();
+        }
+
+        // Upload Section
+        function handleUploadForm() {
+            if (!currentUser) {
+                showMessage("You must be signed in to upload resources.");
+                return;
+            }
+            
+            const subject = document.getElementById('upload-subject').value;
+            const year = document.getElementById('upload-year').value;
+            const fileInput = document.getElementById('upload-file');
+            const file = fileInput.files[0];
+
+            if (!subject) {
+                showMessage("Please select a subject.");
+                return;
+            }
+
+            if (!file) {
+                showMessage("Please select a file to upload.");
+                return;
+            }
+
+            const uploadedFiles = localDB.get('uploaded_files');
+            uploadedFiles.push({
+                subject,
+                year: parseInt(year),
+                fileName: file.name,
+                uploadedBy: currentUser.email,
+                timestamp: new Date().toISOString()
+            });
+            localDB.set('uploaded_files', uploadedFiles);
+            showMessage("Resource metadata uploaded successfully!");
+            document.getElementById('upload-form').reset();
+            renderUploadedResources();
+        }
+
+        // Admin Dashboard
+        let currentEditingQuestionId = null;
+
+        function renderAdminQuestions() {
+            const questions = localDB.get('questions');
+            const adminList = document.getElementById('questions-admin-list');
+            adminList.innerHTML = '';
+            if (questions.length === 0) {
+                adminList.innerHTML = '<p class="text-center text-gray-400">No questions to manage.</p>';
+                return;
+            }
+            questions.forEach(q => {
+                const item = document.createElement('div');
+                item.className = 'card mb-4 p-4';
+                item.innerHTML = `
+                    <p class="font-bold">${q.question.substring(0, 50)}...</p>
+                    <p class="text-sm text-gray-400 mb-2">${q.subject}</p>
+                    <div class="flex space-x-2">
+                        <button class="btn btn-secondary text-xs" onclick="editQuestion('${q.id}', '${q.subject}', \`${q.question}\`, \`${q.options.join(',')}\`, '${q.correctAnswer}', \`${q.explanation}\`)">Edit</button>
+                        <button class="btn btn-danger text-xs" onclick="deleteQuestion('${q.id}')">Delete</button>
+                    </div>
+                `;
+                adminList.appendChild(item);
+            });
+        }
+
+        function clearQuestionForm() {
+            document.getElementById('add-edit-question-form').reset();
+            document.getElementById('question-form-title').textContent = "Add New Question";
+            document.getElementById('question-id').value = '';
+            currentEditingQuestionId = null;
+        }
+        
+        function editQuestion(id, subject, question, options, correctAnswer, explanation) {
+            document.getElementById('question-form-title').textContent = "Edit Question";
+            document.getElementById('question-id').value = id;
+            document.getElementById('question-subject-admin').value = subject;
+            document.getElementById('question-text').value = question;
+            document.getElementById('question-options').value = options;
+            document.getElementById('correct-answer').value = correctAnswer;
+            document.getElementById('question-explanation').value = explanation;
+            currentEditingQuestionId = id;
+            showMessage("Editing question.");
+        }
+
+        function saveQuestion() {
+            const id = document.getElementById('question-id').value;
+            const subject = document.getElementById('question-subject-admin').value;
+            const question = document.getElementById('question-text').value;
+            const options = document.getElementById('question-options').value.split(',').map(o => o.trim());
+            const correctAnswer = document.getElementById('correct-answer').value.trim();
+            const explanation = document.getElementById('question-explanation').value;
+
+            if (!subject) {
+                showMessage("Please select a subject.");
+                return;
+            }
+            
+            let questions = localDB.get('questions');
+            
+            if (id) {
+                // Update existing question
+                const index = questions.findIndex(q => q.id === id);
+                if (index !== -1) {
+                    questions[index] = { ...questions[index], subject, question, options, correctAnswer, explanation };
+                }
+                showMessage("Question updated successfully!");
+            } else {
+                // Add new question
+                const newId = `q${questions.length + 1}`;
+                questions.push({ id: newId, subject, question, options, correctAnswer, explanation });
+                showMessage("Question added successfully!");
+            }
+            localDB.set('questions', questions);
+            clearQuestionForm();
+            renderAdminQuestions();
+            renderQuestionsPage();
+        }
+
+        function deleteQuestion(id) {
+            let questions = localDB.get('questions');
+            questions = questions.filter(q => q.id !== id);
+            localDB.set('questions', questions);
+            showMessage("Question deleted successfully!");
+            renderAdminQuestions();
+            renderQuestionsPage();
+        }
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            // Seed the database on first load
+            seedInitialData();
+
+            // Populate all subject dropdowns
+            populateSubjectDropdowns();
+            
+            // Check for a logged-in user and update UI
+            checkAuthState();
+            
+            // Event listeners
+            document.getElementById('auth-form').addEventListener('submit', handleAuthFormSubmit);
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage(e.target.dataset.page);
+                });
+            });
+
+            // Theme Toggle
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const storedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.className = storedTheme;
+            themeToggleBtn.textContent = storedTheme === 'dark' ? '☀️' : '🌙';
+            themeToggleBtn.addEventListener('click', () => {
+                const newTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+                document.documentElement.className = newTheme;
+                localStorage.setItem('theme', newTheme);
+                themeToggleBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            });
+
+            // Font Size Adjustment
+            const root = document.documentElement;
+            const currentFontSize = parseFloat(getComputedStyle(root).fontSize);
+            let fontSize = storedTheme === 'dark' ? currentFontSize : currentFontSize;
+            
+            function updateFontSize() {
+                root.style.fontSize = `${fontSize}px`;
+            }
+
+            document.getElementById('font-increase').addEventListener('click', () => {
+                fontSize += 1;
+                updateFontSize();
+            });
+
+            document.getElementById('font-decrease').addEventListener('click', () => {
+                if (fontSize > 12) {
+                    fontSize -= 1;
+                    updateFontSize();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
